@@ -40,6 +40,12 @@ const SOURCES = [
 const FORM_URL = "https://tally.so/r/q5Rej8";        /* כפתור "שיתוף חומרים" */
 const WEBINARS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSy1rJXreBlSYkd7D5-EFT_995Nb9xwcjSd_hLsnPhjWy1A6Bpvr3JQ_I7K4jW_nVu8vgdLg7lRYwVz/pub?gid=0&single=true&output=csv";
 const WEBINARS_SHEET_ID = "1_DvLfByS8dIWHOeI65pOPf4S8DPHOBA9AcMgGd8fRa4";
+// כתובת לקריאת גליון. נבנית מחלקים, כדי שגוגל לא יחשוב שזה דף באתר
+function gvizUrl(params){
+  const u = new URL(["https:", "", "docs.google.com", "spreadsheets", "d", WEBINARS_SHEET_ID, "gviz", "tq"].join("/"));
+  Object.keys(params).forEach(k => u.searchParams.set(k, params[k]));
+  return u.toString();
+}
 </script>
 <style>
   :root{ --navy:#13294f; --text:#2a3a5c; --muted:#5a6a8a; --purple:#6a46d8; --blue:#3b6fd8; --teal:#14a9c4; --coral:#e05a3a;
@@ -211,13 +217,11 @@ const WEBINARS_SHEET_ID = "1_DvLfByS8dIWHOeI65pOPf4S8DPHOBA9AcMgGd8fRa4";
   .sheet p{margin:8px 0;font-size:15px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
   .sheet .cr{font-size:13.5px;color:var(--muted);margin:6px 0 14px}
   .sheet .cr b{color:var(--navy)}
-  .more{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-  .more .mh{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
-  .more a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--purple);font-weight:700;font-size:14.5px;background:#f4f0ff;border:1px solid #e2d9fb;border-radius:12px;padding:10px 12px}
-  .more a:hover{background:#ebe4ff}
-  .more .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #d6caf7;font-size:12px;flex:0 0 auto}
-  .more .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .more .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+  .gos{display:flex;flex-wrap:wrap;gap:8px}
+  .gos>a{flex:1 1 0;min-width:140px}
+  .go2{display:flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;background:#fff;color:var(--purple);font-weight:700;font-size:16px;padding:11px;border-radius:14px;border:2px solid var(--purple);text-align:center}
+  .go2:hover{background:#f4f0ff}
+  .go2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .go{display:flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;background:var(--grad);color:#fff;font-weight:700;font-size:16px;padding:13px;border-radius:14px}
   .x{position:absolute;z-index:3;left:12px;top:14px;box-shadow:0 2px 8px rgba(19,41,79,.18);width:34px;height:34px;border-radius:50%;border:0;background:#f1f0fb;font-size:20px;color:var(--navy);cursor:pointer}
 
@@ -539,16 +543,18 @@ function srcLabel(it){
 }
 /* ---------- חלון פרטים ---------- */
 /* קישורים נוספים של אותו חומר (אם המורה צירף יותר מקישור אחד) */
-function moreLinks(it, main){
-  // כל קישור: מחרוזת, או {url, label} כשבגליון נכתב שם לפני הקישור
+function linkButtons(it, main){
+  // הכפתור הראשי, ולצידו כפתור לכל קישור נוסף. קישור: מחרוזת או {url, label}
   const seen = new Set([main]), list = [];
   (Array.isArray(it.more) ? it.more : []).forEach(x => {
     const u = safeUrl(typeof x === "string" ? x : x && x.url), l = typeof x === "object" && x ? String(x.label || "").trim() : "";
     if (u && !seen.has(u)) { seen.add(u); list.push({ u, l }); } });
-  if (!list.length) return "";
+  const first = it.pdf ? "פתיחת הקובץ" : "לפתיחה";
+  if (!list.length)   // קישור אחד – כמו תמיד
+    return `<a class="go" href="${esc(main)}" target="_blank" rel="noopener">${first}${it.linkLabel ? " – " + esc(it.linkLabel) : ""} ←</a>`;
   const name = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
-  return `<div class="more"><div class="mh">קישורים נוספים</div>` + list.map((x, i) =>
-    `<a href="${esc(x.u)}" target="_blank" rel="noopener"><span class="n">${i + 2}</span>${x.l ? `<span class="l">${esc(x.l)}</span>` : `<span class="u">${esc(name(x.u))}</span>`}<span class="ar">←</span></a>`).join("") + `</div>`;
+  return `<div class="gos"><a class="go" href="${esc(main)}" target="_blank" rel="noopener">${it.linkLabel ? esc(it.linkLabel) : first} ←</a>`
+    + list.map(x => `<a class="go2" href="${esc(x.u)}" target="_blank" rel="noopener">${x.l ? esc(x.l) : `<span dir="ltr">${esc(name(x.u))}</span>`} ←</a>`).join("") + `</div>`;
 }
 function openItem(id){
   const it = [...GAMES, ...TOOLS].find(x => x.id === id); if (!it) return;
@@ -564,8 +570,7 @@ function openItem(id){
         ${srcLabel(it)}</div>
       ${it.src === "teachers" ? `<div class="tnote">${$("tnote").innerHTML}</div>` : ""}
       ${it.src === "pub" ? `<div class="tnote pub">${$("pnote").innerHTML}</div>` : ""}
-      ${link ? `<a class="go" href="${esc(link)}" target="_blank" rel="noopener">${it.pdf ? "פתיחת הקובץ" : "לפתיחה"}${it.linkLabel ? " – " + esc(it.linkLabel) : ""} ←</a>` : ""}
-      ${moreLinks(it, link)}</div>`;
+      ${link ? linkButtons(it, link) : ""}</div>`;
   $("ov").classList.add("on");
   history.pushState({ sheet: 1 }, "");
 }
@@ -616,7 +621,7 @@ function loadWebinars(){
       const rows = t.rows.map(r => r.c.map(cell)), labels = t.cols.map(c => c.label || ""); if (labels.some(Boolean)) rows.unshift(labels);
       done(rows.filter(r => r.some(x => String(x).trim()))); } catch (e) { if (!cached) $("wlist").innerHTML = `<div class="msg">לא הצלחנו לטעון את הוובינרים כרגע.</div>`; } };
     const s = document.createElement("script");
-    s.src = "https://docs.google.com/spreadsheets/d/" + WEBINARS_SHEET_ID + "/gviz/tq?gid=0&headers=1&tqx=responseHandler:__webinars&t=" + Date.now();
+    s.src = gvizUrl({ gid: 0, headers: 1, tqx: "responseHandler:__webinars", t: Date.now() });
     s.onerror = () => { if (!cached) $("wlist").innerHTML = `<div class="msg">אין חיבור כרגע. נסו שוב בעוד רגע.</div>`; };
     document.body.appendChild(s);
   };
@@ -658,7 +663,7 @@ function loadResources(){
     const rows = t.rows.map(r => r.c.map(cell)), labels = t.cols.map(c => c.label || ""); if (labels.some(Boolean)) rows.unshift(labels);
     store.set("mathai_resources", rows); resRows(rows); } catch (e) { if (!cached) renderRes([]); } };
   const s = document.createElement("script");
-  s.src = "https://docs.google.com/spreadsheets/d/" + WEBINARS_SHEET_ID + "/gviz/tq?headers=1&sheet=" + encodeURIComponent(RESOURCES_TAB) + "&tqx=responseHandler:__resources&t=" + Date.now();
+  s.src = gvizUrl({ headers: 1, sheet: RESOURCES_TAB, tqx: "responseHandler:__resources", t: Date.now() });
   s.onerror = () => { if (!cached) renderRes([]); };
   document.body.appendChild(s);
 }

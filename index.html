@@ -130,6 +130,9 @@ function gvizUrl(params){
   .ftag{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;color:var(--purple);background:#f4f0ff;border:1px solid #d6caf7;border-radius:999px;padding:5px 10px 5px 8px;cursor:pointer}
   .ftag b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e2d9fb;font-size:13px;line-height:1}
   .ftag:hover b{background:var(--purple);color:#fff}
+  .ftag.not{color:#9a3b2e;background:#fdf0ed;border-color:#f3cfc6}
+  .ftag.not b{background:#f6d9d2}
+  .ftag.not:hover b{background:#c4553f;color:#fff}
   .fclear{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:5px 4px}
   .tnote{display:flex;width:fit-content;max-width:100%;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.45;font-weight:700;color:#4a3f86;background:#f4f0ff;
     border:1px solid #e2d9fb;border-radius:12px;padding:7px 11px;margin-bottom:10px}
@@ -442,7 +445,7 @@ function loadAll(){
 }
 
 /* ---------- אפליקציות ומשחקים ---------- */
-const G = { src: "all", lev: "הכל", cat: "הכל", types: [], grade: "הכל" };
+const G = { src: "all", lev: "הכל", cat: "הכל", types: [], nots: [], grade: "הכל" };
 function buildGameFilters(){
   const levs = ["הכל", ...LEVELS.filter(l => GAMES.some(it => it.pages.includes(l)))];
   $("glev").innerHTML = levs.map(l => `<button class="chip${l === G.lev ? " on" : ""}" data-v="${esc(l)}">${l === "הכל" ? "כל הרמות" : esc(l)}</button>`).join("");
@@ -454,7 +457,7 @@ function buildGameFilters(){
   $("ggrade").value = grades.includes(G.grade) ? G.grade : "הכל";
   $("ggrade").hidden = grades.length < 2; $("gcat").hidden = !cats.length;
   const types = [...new Set(GAMES.map(it => it.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
-  G.types = G.types.filter(t => types.includes(t));
+  G.types = G.types.filter(t => types.includes(t)); G.nots = G.nots.filter(t => types.includes(t));
   G.allTypes = types;
   $("gtype").hidden = types.length < 2;
   typeUI();
@@ -472,7 +475,7 @@ function renderGames(){
     (G.src === "all" || it.src === G.src) &&
     (G.lev === "הכל" || it.pages.includes(G.lev)) &&
     (G.cat === "הכל" || it.cats.includes(G.cat)) &&
-    (!G.types.length || G.types.includes(it.type)) &&
+    (!G.types.length || G.types.includes(it.type)) && !G.nots.includes(it.type) &&
     (G.grade === "הכל" || split(it.grade).includes(G.grade) || /לכל/.test(it.grade || "")) &&
     (!q || [it.title, it.desc, it.topic, it.cats.join(" "), it.level, it.grade, it.type, it.credit, (it.extras || []).map(x => x.value).join(" ")]
             .join(" ").toLowerCase().includes(q)));
@@ -485,20 +488,26 @@ $("glev").addEventListener("click", e => { const b = e.target.closest(".chip"); 
   G.lev = b.dataset.v; [...$("glev").children].forEach(x => x.classList.toggle("on", x === b)); renderGames(); });
 /* בחירה של כמה סוגי חומרים: רשימה רגילה + תגיות עם × */
 function typeUI(){
-  const sel = $("gtype"), n = G.types.length, wide = !matchMedia("(max-width:899px)").matches;
-  const rest = (G.allTypes || []).filter(t => !G.types.includes(t));
+  const sel = $("gtype"), n = G.types.length + G.nots.length, wide = !matchMedia("(max-width:899px)").matches;
+  const rest = (G.allTypes || []).filter(t => !G.types.includes(t) && !G.nots.includes(t));
   sel.innerHTML = `<option value="">${n ? "+ הוספת סוג" : (wide ? "כל סוגי החומרים" : "כל הסוגים")}</option>`
-    + rest.map(t => `<option>${esc(t)}</option>`).join("");
+    + (rest.length ? `<optgroup label="הצגה רק של:">` + rest.map(t => `<option value="+${esc(t)}">${esc(t)}</option>`).join("") + `</optgroup>`
+       + `<optgroup label="הכול חוץ מ:">` + rest.map(t => `<option value="-${esc(t)}">בלי ${esc(t)}</option>`).join("") + `</optgroup>` : "");
   sel.value = ""; sel.classList.toggle("on", n > 0);
   const box = $("gtags"); box.hidden = !n;
-  box.innerHTML = G.types.map(t => `<button type="button" class="ftag" data-v="${esc(t)}" aria-label="הסרת ${esc(t)}">${esc(t)}<b>×</b></button>`).join("")
+  box.innerHTML = G.types.map(t => `<button type="button" class="ftag" data-v="+${esc(t)}" aria-label="הסרת ${esc(t)}">${esc(t)}<b>×</b></button>`).join("")
+    + G.nots.map(t => `<button type="button" class="ftag not" data-v="-${esc(t)}" aria-label="ביטול הסתרת ${esc(t)}">בלי ${esc(t)}<b>×</b></button>`).join("")
     + (n > 1 ? `<button type="button" class="fclear">ניקוי הכול</button>` : "");
 }
 $("gtype").addEventListener("change", e => {
-  if (e.target.value) G.types.push(e.target.value); typeUI(); renderGames(); });
+  const v = e.target.value;
+  if (v) (v[0] === "-" ? G.nots : G.types).push(v.slice(1));
+  typeUI(); renderGames(); });
 $("gtags").addEventListener("click", e => {
   const t = e.target.closest(".ftag"), c = e.target.closest(".fclear"); if (!t && !c) return;
-  G.types = c ? [] : G.types.filter(x => x !== t.dataset.v); typeUI(); renderGames(); });
+  if (c) { G.types = []; G.nots = []; }
+  else { const v = t.dataset.v, k = v.slice(1); if (v[0] === "-") G.nots = G.nots.filter(x => x !== k); else G.types = G.types.filter(x => x !== k); }
+  typeUI(); renderGames(); });
 
 ["gcat", "ggrade"].forEach(id => $(id).addEventListener("change", e => {
   G[{ gcat: "cat", ggrade: "grade" }[id]] = e.target.value; e.target.classList.toggle("on", e.target.value !== "הכל"); renderGames(); }));

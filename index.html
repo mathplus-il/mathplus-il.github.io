@@ -138,7 +138,7 @@ function gvizUrl(params){
   .tbtn .tl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tbtn svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .tbtn.out{border-color:#ef7a3a;color:#c95a1d;background:#fff3ea}
-  .tpanel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:60;width:300px;max-width:92vw;background:#fff;border:1px solid #e2d9fb;border-radius:16px;box-shadow:0 12px 30px rgba(40,20,120,.18);display:flex;flex-direction:column;max-height:430px;overflow:hidden}
+  .tpanel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:60;width:440px;max-width:92vw;background:#fff;border:1px solid #e2d9fb;border-radius:16px;box-shadow:0 12px 30px rgba(40,20,120,.18);display:flex;flex-direction:column;max-height:min(560px,80vh);overflow:hidden}
   .thead{padding:12px;border-bottom:1px solid #eee;display:flex;flex-direction:column;gap:10px;background:#fbfaff;flex:0 0 auto}
   .ttitle{display:none;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;color:var(--navy)}
   .tx{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer;padding:2px 6px}
@@ -150,13 +150,13 @@ function gvizUrl(params){
   .tdone{flex:1;border:0;font:inherit;background:linear-gradient(90deg,#7b5ce0,#3b6fd8);color:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px;cursor:pointer}
   .tclr{border:0;background:none;font:inherit;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 6px}
   .tclr:disabled{opacity:.4;cursor:default}
-  .tlist{overflow:auto;padding:6px 4px;flex:1 1 auto}
-  .ti{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:14.5px;border-radius:8px;cursor:pointer;color:var(--navy)}
+  .tlist{overflow:auto;padding:8px 6px;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;align-content:start}
+  .ti{display:flex;align-items:center;gap:9px;padding:8px 8px;font-size:14px;line-height:1.25;border-radius:8px;cursor:pointer;color:var(--navy)}
   .ti:hover{background:#f6f3ff}
   .ti input{position:absolute;opacity:0;pointer-events:none}
   .ti .cb{width:18px;height:18px;flex:0 0 auto;border:2px solid #b9addf;border-radius:5px;display:grid;place-items:center;font-size:12px;line-height:1;color:#fff;font-weight:700}
   .ti.on .cb{background:var(--purple);border-color:var(--purple)}
-  .ti.on .cb::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .ti.on .cb::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
   .tpanel.out .ti.on .cb::after{width:9px;height:0;border-width:0 0 2.5px 0;transform:none}
   .tpanel.out .ti.on .cb{background:#ef7a3a;border-color:#ef7a3a}
   .tpanel.out .ti.on .tn{color:#c95a1d;text-decoration:line-through}
@@ -168,7 +168,7 @@ function gvizUrl(params){
     .tpanel::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#ccc;margin:8px auto 0}
     .thead{background:#fff}
     .ttitle{display:flex}
-    .ti{font-size:16px;padding:11px 14px}
+    .ti{font-size:15px;padding:10px 8px}
     body.tlock{overflow:hidden}
   }
   .fclear{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:5px 4px}

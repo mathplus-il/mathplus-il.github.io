@@ -130,6 +130,47 @@ function gvizUrl(params){
   .ftag{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;color:var(--purple);background:#f4f0ff;border:1px solid #d6caf7;border-radius:999px;padding:5px 10px 5px 8px;cursor:pointer}
   .ftag b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e2d9fb;font-size:13px;line-height:1}
   .ftag:hover b{background:var(--purple);color:#fff}
+  .ftag.not{color:#c95a1d;background:#fff3ea;border-color:#f8d3bb}
+  .ftag.not b{background:#fbdfcb}
+  .ftag.not:hover b{background:#ef7a3a;color:#fff}
+  .tbox{position:relative;flex:1;min-width:0}
+  .tbtn{width:100%;display:flex;align-items:center;gap:6px;text-align:start;cursor:pointer;font-family:inherit}
+  .tbtn .tl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbtn svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .tbtn.out{border-color:#ef7a3a;color:#c95a1d;background:#fff3ea}
+  .tpanel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:60;width:300px;max-width:92vw;background:#fff;border:1px solid #e2d9fb;border-radius:16px;box-shadow:0 12px 30px rgba(40,20,120,.18);display:flex;flex-direction:column;max-height:430px;overflow:hidden}
+  .thead{padding:12px;border-bottom:1px solid #eee;display:flex;flex-direction:column;gap:10px;background:#fbfaff;flex:0 0 auto}
+  .ttitle{display:none;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;color:var(--navy)}
+  .tx{border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer;padding:2px 6px}
+  .tseg{display:flex;background:#efecff;border-radius:999px;padding:3px}
+  .tseg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:#4a3f86;padding:7px 4px;border-radius:999px;cursor:pointer}
+  .tseg button.on{background:var(--purple);color:#fff}
+  .tpanel.out .tseg button.on{background:#ef7a3a}
+  .tacts{display:flex;gap:8px;align-items:center}
+  .tdone{flex:1;border:0;font:inherit;background:linear-gradient(90deg,#7b5ce0,#3b6fd8);color:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px;cursor:pointer}
+  .tclr{border:0;background:none;font:inherit;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 6px}
+  .tclr:disabled{opacity:.4;cursor:default}
+  .tlist{overflow:auto;padding:6px 4px;flex:1 1 auto}
+  .ti{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:14.5px;border-radius:8px;cursor:pointer;color:var(--navy)}
+  .ti:hover{background:#f6f3ff}
+  .ti input{position:absolute;opacity:0;pointer-events:none}
+  .ti .cb{width:18px;height:18px;flex:0 0 auto;border:2px solid #b9addf;border-radius:5px;display:grid;place-items:center;font-size:12px;line-height:1;color:#fff;font-weight:700}
+  .ti.on .cb{background:var(--purple);border-color:var(--purple)}
+  .ti.on .cb::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .tpanel.out .ti.on .cb::after{width:9px;height:0;border-width:0 0 2.5px 0;transform:none}
+  .tpanel.out .ti.on .cb{background:#ef7a3a;border-color:#ef7a3a}
+  .tpanel.out .ti.on .tn{color:#c95a1d;text-decoration:line-through}
+  .tdim{display:none}
+  .tpanel[hidden]{display:none}
+  @media (max-width:899px){
+    .tdim:not([hidden]){display:block;position:fixed;inset:0;background:rgba(20,15,50,.45);z-index:80}
+    .tpanel{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;max-height:80vh;border-radius:22px 22px 0 0;z-index:81;border:0}
+    .tpanel::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#ccc;margin:8px auto 0}
+    .thead{background:#fff}
+    .ttitle{display:flex}
+    .ti{font-size:16px;padding:11px 14px}
+    body.tlock{overflow:hidden}
+  }
   .fclear{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:5px 4px}
   .tnote{display:flex;width:fit-content;max-width:100%;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.45;font-weight:700;color:#4a3f86;background:#f4f0ff;
     border:1px solid #e2d9fb;border-radius:12px;padding:7px 11px;margin-bottom:10px}
@@ -274,6 +315,8 @@ function gvizUrl(params){
     #v-games:not([hidden]){grid-template-columns:auto minmax(0,1fr)!important}
     #v-games .row2{gap:10px}
     #v-games .row2 .sel{flex:1 1 0!important;min-width:150px}
+    #v-games .row2 .tbox{flex:1 1 0;min-width:150px}
+    #v-games .row2 .tbox .sel{min-width:0}
     #v-games .ftags{grid-column:1/-1;margin:-6px 0 16px}
     #v-games .grid{order:2}
     #v-games .seg,#v-games .chips,#v-games .row2{margin-bottom:16px}
@@ -332,7 +375,13 @@ function gvizUrl(params){
     <div class="tnote pub" id="pnote" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
       <span>החומרים באחריות הגופים המפרסמים ואינם חומרי הדרכה רשמיים. האחריות על תוכנם היא של הגוף המפרסם.</span></div>
     <div class="chips" id="glev"></div>
-    <div class="row2"><select class="sel" id="gcat"></select><select class="sel" id="gtype" hidden></select><select class="sel" id="ggrade"></select><span class="count" id="gcount"></span></div>
+    <div class="row2"><select class="sel" id="gcat"></select><div class="tbox" id="tbox" hidden><button type="button" class="sel tbtn" id="gtype" aria-haspopup="dialog"><span class="tl"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="tdim" id="tdim" hidden></div>
+      <div class="tpanel" id="tpanel" role="dialog" aria-label="סוג החומר" hidden>
+        <div class="thead"><div class="ttitle"><span>סוג החומר</span><button type="button" class="tx" id="tx" aria-label="סגירה">✕</button></div>
+          <div class="tseg" id="tseg"><button type="button" data-m="in">＋ הצגה רק של</button><button type="button" data-m="out">− הסתרה של</button></div>
+          <div class="tacts"><button type="button" class="tdone" id="tdone"></button><button type="button" class="tclr" id="tclr">ניקוי</button></div></div>
+        <div class="tlist" id="tylist"></div></div></div><select class="sel" id="ggrade"></select><span class="count" id="gcount"></span></div>
     <div class="ftags" id="gtags" hidden></div>
     <div class="grid" id="ggrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
       <details class="about" id="about" open>
@@ -442,7 +491,7 @@ function loadAll(){
 }
 
 /* ---------- אפליקציות ומשחקים ---------- */
-const G = { src: "all", lev: "הכל", cat: "הכל", types: [], grade: "הכל" };
+const G = { src: "all", lev: "הכל", cat: "הכל", types: [], tmode: "in", grade: "הכל" };
 function buildGameFilters(){
   const levs = ["הכל", ...LEVELS.filter(l => GAMES.some(it => it.pages.includes(l)))];
   $("glev").innerHTML = levs.map(l => `<button class="chip${l === G.lev ? " on" : ""}" data-v="${esc(l)}">${l === "הכל" ? "כל הרמות" : esc(l)}</button>`).join("");
@@ -456,7 +505,7 @@ function buildGameFilters(){
   const types = [...new Set(GAMES.map(it => it.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   G.types = G.types.filter(t => types.includes(t));
   G.allTypes = types;
-  $("gtype").hidden = types.length < 2;
+  $("tbox").hidden = types.length < 2;
   typeUI();
 }
 function gameCard(it){
@@ -468,34 +517,64 @@ function gameCard(it){
 }
 function renderGames(){
   const q = $("gq").value.trim().toLowerCase();
-  const list = GAMES.filter(it =>
+  const list = gamesFor(G.types, G.tmode, q);
+  $("gcount").textContent = list.length ? list.length + " חומרים" : "";
+  $("ggrid").innerHTML = list.length ? list.map(gameCard).join("") : `<div class="msg">לא נמצאו חומרים מתאימים.</div>`;
+}
+function gamesFor(types, mode, q){
+  return GAMES.filter(it =>
     (G.src === "all" || it.src === G.src) &&
     (G.lev === "הכל" || it.pages.includes(G.lev)) &&
     (G.cat === "הכל" || it.cats.includes(G.cat)) &&
-    (!G.types.length || G.types.includes(it.type)) &&
+    (!types.length || (mode === "out" ? !types.includes(it.type) : types.includes(it.type))) &&
     (G.grade === "הכל" || split(it.grade).includes(G.grade) || /לכל/.test(it.grade || "")) &&
     (!q || [it.title, it.desc, it.topic, it.cats.join(" "), it.level, it.grade, it.type, it.credit, (it.extras || []).map(x => x.value).join(" ")]
             .join(" ").toLowerCase().includes(q)));
-  $("gcount").textContent = list.length ? list.length + " חומרים" : "";
-  $("ggrid").innerHTML = list.length ? list.map(gameCard).join("") : `<div class="msg">לא נמצאו חומרים מתאימים.</div>`;
 }
 $("gsrc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   G.src = b.dataset.v; [...$("gsrc").children].forEach(x => x.classList.toggle("on", x === b)); $("tnote").hidden = G.src !== "teachers"; $("pnote").hidden = G.src !== "pub"; renderGames(); });
 $("glev").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
   G.lev = b.dataset.v; [...$("glev").children].forEach(x => x.classList.toggle("on", x === b)); renderGames(); });
-/* בחירה של כמה סוגי חומרים: רשימה רגילה + תגיות עם × */
+/* סוגי חומרים: חלון עם "הצגה רק של / הסתרה של", סימון כמה סוגים וכפתור "סיום" */
+const T = { open: false, sel: [], mode: "in" };   // טיוטה – מה שמסומן בחלון לפני "סיום"
+const narrow = () => matchMedia("(max-width:899px)").matches;
 function typeUI(){
-  const sel = $("gtype"), n = G.types.length, wide = !matchMedia("(max-width:899px)").matches;
-  const rest = (G.allTypes || []).filter(t => !G.types.includes(t));
-  sel.innerHTML = `<option value="">${n ? "+ הוספת סוג" : (wide ? "כל סוגי החומרים" : "כל הסוגים")}</option>`
-    + rest.map(t => `<option>${esc(t)}</option>`).join("");
-  sel.value = ""; sel.classList.toggle("on", n > 0);
+  const n = G.types.length, out = G.tmode === "out";
+  $("gtype").querySelector(".tl").textContent = !n ? (narrow() ? "כל הסוגים" : "כל סוגי החומרים")
+    : (out ? "בלי " : "") + (n === 1 ? G.types[0] : n + " סוגים");
+  $("gtype").classList.toggle("on", n > 0); $("gtype").classList.toggle("out", n > 0 && out);
   const box = $("gtags"); box.hidden = !n;
-  box.innerHTML = G.types.map(t => `<button type="button" class="ftag" data-v="${esc(t)}" aria-label="הסרת ${esc(t)}">${esc(t)}<b>×</b></button>`).join("")
+  box.innerHTML = G.types.map(t => `<button type="button" class="ftag${out ? " not" : ""}" data-v="${esc(t)}" aria-label="הסרת ${esc(t)}">${out ? "בלי " : ""}${esc(t)}<b>×</b></button>`).join("")
     + (n > 1 ? `<button type="button" class="fclear">ניקוי הכול</button>` : "");
 }
-$("gtype").addEventListener("change", e => {
-  if (e.target.value) G.types.push(e.target.value); typeUI(); renderGames(); });
+function tDraw(){
+  const out = T.mode === "out";
+  [...$("tseg").children].forEach(b => b.classList.toggle("on", b.dataset.m === T.mode));
+  $("tpanel").classList.toggle("out", out);
+  $("tylist").innerHTML = (G.allTypes || []).map(t => { const on = T.sel.includes(t);
+    return `<label class="ti${on ? " on" : ""}"><input type="checkbox" value="${esc(t)}"${on ? " checked" : ""}><span class="cb"></span><span class="tn">${esc(t)}</span></label>`; }).join("");
+  $("tdone").textContent = "הצג";
+  $("tclr").disabled = !T.sel.length;
+}
+function tOpen(){
+  T.sel = G.types.slice(); T.mode = G.tmode; T.open = true; tDraw();
+  $("tpanel").hidden = false; $("tdim").hidden = !narrow(); $("gtype").setAttribute("aria-expanded", "true");
+  document.body.classList.toggle("tlock", narrow());
+}
+function tClose(){   // נסגר בכל דרך – הבחירה נשמרת
+  if (!T.open) return; T.open = false;
+  G.types = T.sel.slice(); G.tmode = T.mode;
+  $("tpanel").hidden = true; $("tdim").hidden = true; $("gtype").setAttribute("aria-expanded", "false");
+  document.body.classList.remove("tlock"); typeUI(); renderGames();
+}
+$("gtype").addEventListener("click", () => T.open ? tClose() : tOpen());
+$("tseg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { T.mode = b.dataset.m; tDraw(); } });
+$("tylist").addEventListener("change", e => { const v = e.target.value;
+  T.sel = e.target.checked ? T.sel.concat(v) : T.sel.filter(x => x !== v); tDraw(); });
+$("tclr").addEventListener("click", () => { T.sel = []; tDraw(); });
+$("tdone").addEventListener("click", tClose); $("tx").addEventListener("click", tClose); $("tdim").addEventListener("click", tClose);
+document.addEventListener("click", e => { if (T.open && !narrow() && !e.target.closest("#tbox")) tClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") tClose(); });
 $("gtags").addEventListener("click", e => {
   const t = e.target.closest(".ftag"), c = e.target.closest(".fclear"); if (!t && !c) return;
   G.types = c ? [] : G.types.filter(x => x !== t.dataset.v); typeUI(); renderGames(); });

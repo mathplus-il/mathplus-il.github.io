@@ -1,6 +1,6 @@
 /* מתמטיקIA – שומר את קבצי האפליקציה כדי שתיפתח מהר.
    הנתונים עצמם (חומרים, וובינרים) תמיד נטענים מחדש מהגיליונות. */
-const CACHE = "mathai-v42";
+const CACHE = "mathai-v43";
 const FILES = ["./", "index.html", "manifest.json", "banner.jpg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

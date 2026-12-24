@@ -337,6 +337,24 @@ function gvizUrl(params){
   }
   @media (min-width:900px){ .res{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px} .rc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(59,111,216,.14)} }
   @media (min-width:1300px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr))} }
+
+  /* מקורות: כפתורים נפרדים עם נקודת צבע (גרסה 43) */
+  #v-games #gsrc{background:none;padding:0;gap:8px;display:flex;flex-wrap:wrap}
+  #v-games #gsrc button{flex:1 1 40%;display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:1.5px solid #e2e4f2;border-radius:12px;color:#3a3756;box-shadow:none;font-family:inherit;font-size:12.5px;padding:8px 6px;line-height:1.25}
+  #v-games #gsrc button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k);flex:none}
+  #gsrc [data-v="all"]{--k:#6a46d8}#gsrc [data-v="staff"]{--k:#3b6fd8}#gsrc [data-v="teachers"]{--k:#2fb380}#gsrc [data-v="pub"]{--k:#e0567b}
+  #v-games #gsrc button.on{border-color:var(--k);background:#f4f0ff;color:var(--navy);font-weight:700;box-shadow:none}
+  @media (min-width:900px){ #v-games #gsrc button{flex:1 1 0;font-size:14px;padding:10px 12px;white-space:nowrap}
+    #v-games #gsrc button[data-v="all"]{flex:0 0 auto;min-width:90px} }
+  /* האתגר 5 */
+  .c5row{grid-column:1/-1;order:1;display:flex;margin:0 0 14px}
+  .c5row[hidden],.c5head[hidden],#v-games #gsrc[hidden],#v-games #glev[hidden]{display:none!important}
+  .c5btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #f6d3bb;background:#fff6ef;color:#c95a1d;font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+  .c5btn::before{content:"";width:9px;height:9px;border-radius:50%;background:#ef7a3a}
+  .c5head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,#1f1a3d,#4a2f9a);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px}
+  .c5head h2{margin:0;font-size:20px;font-weight:800}
+  .c5head p{margin:2px 0 0;font-size:13px;opacity:.85}
+  .c5head button{border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:7px 14px;white-space:nowrap;cursor:pointer}
 </style>
 </head>
 <body>
@@ -365,6 +383,7 @@ function gvizUrl(params){
   <section class="view" id="v-games">
     <img class="banner" src="banner.jpg" alt="מתמטיקה + – מרחב למידה והדרכה">
     <h1 class="vh">מתמטיקה + – משחקים, אפליקציות וחומרי הוראה במתמטיקה</h1>
+    <div class="c5head" id="c5head" hidden><div><h2>האתגר 5</h2><p>מצגות וסרטונים לתלמידי 5 יחידות</p></div><button type="button" id="c5back">→ חזרה לכל החומרים</button></div>
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="gq" type="search" placeholder="חיפוש אפליקציה, משחק או נושא…"></label>
     <div class="seg" id="gsrc">
@@ -383,6 +402,7 @@ function gvizUrl(params){
           <div class="tacts"><button type="button" class="tdone" id="tdone"></button><button type="button" class="tclr" id="tclr">ניקוי</button></div></div>
         <div class="tlist" id="tylist"></div></div></div><select class="sel" id="ggrade"></select><span class="count" id="gcount"></span></div>
     <div class="ftags" id="gtags" hidden></div>
+    <div class="c5row" id="c5row" hidden><button type="button" class="c5btn" id="c5btn">האתגר 5</button></div>
     <div class="grid" id="ggrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
       <details class="about" id="about" open>
       <summary>על מתמטיקה +</summary>
@@ -469,14 +489,19 @@ function loadSource(src){
 }
 
 if (SOURCES.some(s => s.key === "pub")) document.querySelector('#gsrc [data-v="pub"]').hidden = false;
-let GAMES = [], TOOLS = [], WEBS = [];
+let GAMES = [], TOOLS = [], WEBS = [], C5 = [];
+/* חומרי "האתגר 5" (לשונית נפרדת בגליון צוות ההדרכה) – מרחב נפרד, לא נכללים ב"הכל" ובחיפוש הרגיל */
+const C5_TAB = "האתגר 5";
+const isC5 = it => String(it.tab || "").trim() === C5_TAB;
 function ingest(results){
   const all = [];
   results.forEach((d, i) => (d && d.items || []).forEach((it, j) => all.push(Object.assign({}, it, {
     src: SOURCES[i].key, srcName: SOURCES[i].name, id: SOURCES[i].key + j,
     pages: split(it.pages || it.page), cats: split(it.cats), t: Date.parse(it.date) || 0 }))));
   all.sort((a, b) => b.t - a.t);
-  GAMES = all.filter(it => !isTool(it));
+  const games = all.filter(it => !isTool(it));
+  C5 = games.filter(isC5); GAMES = games.filter(it => !isC5(it));
+  $("c5row").hidden = G.c5 || !C5.length;
   TOOLS = all.filter(isTool).map(it => Object.assign(it, { kind: kindOf(it) }));
   buildGameFilters(); renderGames(); buildToolFilters(); renderTools();
 }
@@ -491,18 +516,19 @@ function loadAll(){
 }
 
 /* ---------- אפליקציות ומשחקים ---------- */
-const G = { src: "all", lev: "הכל", cat: "הכל", types: [], tmode: "in", grade: "הכל" };
+const G = { src: "all", lev: "הכל", cat: "הכל", types: [], tmode: "in", grade: "הכל", c5: false };
+const pool = () => G.c5 ? C5 : GAMES;
 function buildGameFilters(){
-  const levs = ["הכל", ...LEVELS.filter(l => GAMES.some(it => it.pages.includes(l)))];
+  const levs = ["הכל", ...LEVELS.filter(l => pool().some(it => it.pages.includes(l)))];
   $("glev").innerHTML = levs.map(l => `<button class="chip${l === G.lev ? " on" : ""}" data-v="${esc(l)}">${l === "הכל" ? "כל הרמות" : esc(l)}</button>`).join("");
-  const cats = [...new Set(GAMES.flatMap(it => it.cats))].sort((a, b) => ord(CAT_ORDER, a) - ord(CAT_ORDER, b) || a.localeCompare(b, "he"));
+  const cats = [...new Set(pool().flatMap(it => it.cats))].sort((a, b) => ord(CAT_ORDER, a) - ord(CAT_ORDER, b) || a.localeCompare(b, "he"));
   $("gcat").innerHTML = `<option value="הכל">כל הנושאים</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
   $("gcat").value = cats.includes(G.cat) ? G.cat : "הכל";
-  const grades = GRADES.filter(g => GAMES.some(it => split(it.grade).includes(g)));
+  const grades = GRADES.filter(g => pool().some(it => split(it.grade).includes(g)));
   $("ggrade").innerHTML = `<option value="הכל">כל הכיתות</option>` + grades.map(g => `<option>${esc(g)}</option>`).join("");
   $("ggrade").value = grades.includes(G.grade) ? G.grade : "הכל";
   $("ggrade").hidden = grades.length < 2; $("gcat").hidden = !cats.length;
-  const types = [...new Set(GAMES.map(it => it.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
+  const types = [...new Set(pool().map(it => it.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   G.types = G.types.filter(t => types.includes(t));
   G.allTypes = types;
   $("tbox").hidden = types.length < 2;
@@ -522,9 +548,9 @@ function renderGames(){
   $("ggrid").innerHTML = list.length ? list.map(gameCard).join("") : `<div class="msg">לא נמצאו חומרים מתאימים.</div>`;
 }
 function gamesFor(types, mode, q){
-  return GAMES.filter(it =>
-    (G.src === "all" || it.src === G.src) &&
-    (G.lev === "הכל" || it.pages.includes(G.lev)) &&
+  return pool().filter(it =>
+    (G.c5 || G.src === "all" || it.src === G.src) &&
+    (G.c5 || G.lev === "הכל" || it.pages.includes(G.lev)) &&
     (G.cat === "הכל" || it.cats.includes(G.cat)) &&
     (!types.length || (mode === "out" ? !types.includes(it.type) : types.includes(it.type))) &&
     (G.grade === "הכל" || split(it.grade).includes(G.grade) || /לכל/.test(it.grade || "")) &&
@@ -583,6 +609,20 @@ $("gtags").addEventListener("click", e => {
   G[{ gcat: "cat", ggrade: "grade" }[id]] = e.target.value; e.target.classList.toggle("on", e.target.value !== "הכל"); renderGames(); }));
 $("gq").addEventListener("input", renderGames);
 
+/* מעבר בין כל החומרים לבין "האתגר 5" (כתובת: #challenge5) */
+const GQ_PH = $("gq").placeholder;
+function setC5(on){
+  if (G.c5 === on) return;
+  G.c5 = on; G.cat = "הכל"; G.grade = "הכל"; G.types = []; G.tmode = "in"; $("gq").value = "";
+  ["gcat", "ggrade"].forEach(id => $(id).classList.remove("on"));
+  $("gsrc").hidden = $("glev").hidden = on; $("c5head").hidden = !on; $("c5row").hidden = on || !C5.length;
+  $("tnote").hidden = on || G.src !== "teachers"; $("pnote").hidden = on || G.src !== "pub";
+  $("gq").placeholder = on ? "חיפוש בחומרי האתגר 5…" : GQ_PH;
+  buildGameFilters(); renderGames();
+}
+$("c5btn").addEventListener("click", () => { location.hash = "challenge5"; });
+$("c5back").addEventListener("click", () => { location.hash = "games"; });
+
 /* ---------- כלי AI ---------- */
 const COLORS = { "Skill": ["#6a46d8", "#ece6fd"], "Prompt": ["#0b84a0", "#dcf3f8"], "קוד": ["#13294f", "#e2e8f4"],
                  "Gem": ["#b8336e", "#fbe5ef"], "אחר": ["#5a6a8a", "#edf0f5"] };
@@ -636,7 +676,7 @@ function linkButtons(it, main){
     + list.map(x => `<a class="go2" href="${esc(x.u)}" target="_blank" rel="noopener">${x.l ? esc(x.l) : `<span dir="ltr">${esc(name(x.u))}</span>`} ←</a>`).join("") + `</div>`;
 }
 function openItem(id){
-  const it = [...GAMES, ...TOOLS].find(x => x.id === id); if (!it) return;
+  const it = [...GAMES, ...C5, ...TOOLS].find(x => x.id === id); if (!it) return;
   const tool = isTool(it), link = safeUrl(it.link);
   const tags = tool ? `<span class="kind" style="color:${colOf(it.kind)[0]};background:${colOf(it.kind)[1]}">${esc(it.kind)}</span>`
     : [it.type, levelLabel(it.level), split(it.grade).length ? "כיתה " + split(it.grade).join(", ") : "", it.topic]
@@ -751,6 +791,7 @@ function loadResources(){
 function route(){
   const v = (location.hash || "#games").slice(1);
   const view = ["games", "tools", "webinars", "resources"].includes(v) ? v : "games";
+  setC5(v === "challenge5");
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + view);
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === view));
   window.scrollTo(0, 0);

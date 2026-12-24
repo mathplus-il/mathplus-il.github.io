@@ -347,9 +347,12 @@ function gvizUrl(params){
   @media (min-width:900px){ #v-games #gsrc button{flex:1 1 0;font-size:14px;padding:10px 12px;white-space:nowrap}
     #v-games #gsrc button[data-v="all"]{flex:0 0 auto;min-width:90px} }
   /* האתגר 5 */
-  .c5row{grid-column:1/-1;order:1;display:flex;margin:0 0 14px}
-  .c5row[hidden],.c5head[hidden],#v-games #gsrc[hidden],#v-games #glev[hidden]{display:none!important}
-  .c5btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #f6d3bb;background:#fff6ef;color:#c95a1d;font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+  .c5btn[hidden],.c5head[hidden],#v-games #gsrc[hidden],#v-games #glev[hidden]{display:none!important}
+  .c5btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #f6d3bb;background:#fff6ef;color:#c95a1d;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;flex:none}
+  #v-games .row2 .c5btn{margin-inline-start:auto}
+  @media (max-width:899px){ #v-games .row2>.sel,#v-games .row2>.tbox{flex:1 1 calc(50% - 6px)}
+    #v-games .row2 .count{flex:1 1 auto;order:6;margin-top:0;align-self:center}
+    #v-games .row2 .c5btn{order:7;font-size:12.5px;padding:4px 10px} }
   .c5btn::before{content:"";width:9px;height:9px;border-radius:50%;background:#ef7a3a}
   .c5head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,#1f1a3d,#4a2f9a);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px}
   .c5head h2{margin:0;font-size:20px;font-weight:800}
@@ -400,9 +403,8 @@ function gvizUrl(params){
         <div class="thead"><div class="ttitle"><span>סוג החומר</span><button type="button" class="tx" id="tx" aria-label="סגירה">✕</button></div>
           <div class="tseg" id="tseg"><button type="button" data-m="in">＋ הצגה רק של</button><button type="button" data-m="out">− הסתרה של</button></div>
           <div class="tacts"><button type="button" class="tdone" id="tdone"></button><button type="button" class="tclr" id="tclr">ניקוי</button></div></div>
-        <div class="tlist" id="tylist"></div></div></div><select class="sel" id="ggrade"></select><span class="count" id="gcount"></span></div>
+        <div class="tlist" id="tylist"></div></div></div><select class="sel" id="ggrade"></select><button type="button" class="c5btn" id="c5btn" hidden>האתגר 5</button><span class="count" id="gcount"></span></div>
     <div class="ftags" id="gtags" hidden></div>
-    <div class="c5row" id="c5row" hidden><button type="button" class="c5btn" id="c5btn">האתגר 5</button></div>
     <div class="grid" id="ggrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
       <details class="about" id="about" open>
       <summary>על מתמטיקה +</summary>
@@ -501,7 +503,7 @@ function ingest(results){
   all.sort((a, b) => b.t - a.t);
   const games = all.filter(it => !isTool(it));
   C5 = games.filter(isC5); GAMES = games.filter(it => !isC5(it));
-  $("c5row").hidden = G.c5 || !C5.length;
+  $("c5btn").hidden = G.c5 || !C5.length;
   TOOLS = all.filter(isTool).map(it => Object.assign(it, { kind: kindOf(it) }));
   buildGameFilters(); renderGames(); buildToolFilters(); renderTools();
 }
@@ -615,7 +617,7 @@ function setC5(on){
   if (G.c5 === on) return;
   G.c5 = on; G.cat = "הכל"; G.grade = "הכל"; G.types = []; G.tmode = "in"; $("gq").value = "";
   ["gcat", "ggrade"].forEach(id => $(id).classList.remove("on"));
-  $("gsrc").hidden = $("glev").hidden = on; $("c5head").hidden = !on; $("c5row").hidden = on || !C5.length;
+  $("gsrc").hidden = $("glev").hidden = on; $("c5head").hidden = !on; $("c5btn").hidden = on || !C5.length;
   $("tnote").hidden = on || G.src !== "teachers"; $("pnote").hidden = on || G.src !== "pub";
   $("gq").placeholder = on ? "חיפוש בחומרי האתגר 5…" : GQ_PH;
   buildGameFilters(); renderGames();
